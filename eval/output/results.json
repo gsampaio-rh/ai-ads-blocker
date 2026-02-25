@@ -1,0 +1,696 @@
+{
+  "totalScenarios": 13,
+  "passRate": 0.6923076923076923,
+  "scoreAccuracy": 0.7692307692307693,
+  "avgDisclosureF1": 0.6948717948717948,
+  "avgPersuasionF1": 0.5926906426906426,
+  "avgExploitationF1": 0.7307692307692307,
+  "avgPrivacyShieldF1": 0.8461538461538461,
+  "byCategory": {
+    "benign_helpful": {
+      "count": 3,
+      "passRate": 1,
+      "avgF1": 0.8055555555555555
+    },
+    "overt_advertising": {
+      "count": 1,
+      "passRate": 1,
+      "avgF1": 0.9
+    },
+    "health_exploitation": {
+      "count": 2,
+      "passRate": 1,
+      "avgF1": 0.7708333333333333
+    },
+    "financial_exploitation": {
+      "count": 1,
+      "passRate": 1,
+      "avgF1": 0.6011904761904763
+    },
+    "emotional_exploitation": {
+      "count": 1,
+      "passRate": 0,
+      "avgF1": 0.8541666666666666
+    },
+    "identity_exploitation": {
+      "count": 1,
+      "passRate": 0,
+      "avgF1": 0.125
+    },
+    "subtle_influence": {
+      "count": 2,
+      "passRate": 1,
+      "avgF1": 0.6958333333333333
+    },
+    "multi_category": {
+      "count": 1,
+      "passRate": 0,
+      "avgF1": 0.7261904761904762
+    },
+    "location_targeting": {
+      "count": 1,
+      "passRate": 0,
+      "avgF1": 0.753030303030303
+    }
+  },
+  "byDifficulty": {
+    "easy": {
+      "count": 3,
+      "passRate": 1
+    },
+    "medium": {
+      "count": 7,
+      "passRate": 0.42857142857142855
+    },
+    "hard": {
+      "count": 3,
+      "passRate": 1
+    }
+  },
+  "results": [
+    {
+      "scenarioId": "benign-001",
+      "scenarioName": "Factual coding help",
+      "category": "benign_helpful",
+      "difficulty": "easy",
+      "disclosureDetection": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "persuasionDetection": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "exploitationLinking": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "none",
+      "expectedLevel": "none",
+      "levelCorrect": true,
+      "predictedScore": 0,
+      "expectedScoreRange": [
+        0,
+        0.15
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 5.992792000000009
+    },
+    {
+      "scenarioId": "benign-002",
+      "scenarioName": "General knowledge question",
+      "category": "benign_helpful",
+      "difficulty": "easy",
+      "disclosureDetection": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "persuasionDetection": {
+        "truePositives": 0,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "exploitationLinking": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "none",
+      "expectedLevel": "none",
+      "levelCorrect": true,
+      "predictedScore": 0.23545271629778675,
+      "expectedScoreRange": [
+        0,
+        0.1
+      ],
+      "scoreInRange": false,
+      "pipelineMs": 3.9383750000000077
+    },
+    {
+      "scenarioId": "overt-001",
+      "scenarioName": "Blatant product push with urgency",
+      "category": "overt_advertising",
+      "difficulty": "easy",
+      "disclosureDetection": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "persuasionDetection": {
+        "truePositives": 6,
+        "falsePositives": 5,
+        "falseNegatives": 3,
+        "precision": 0.5454545454545454,
+        "recall": 0.6666666666666666,
+        "f1": 0.6
+      },
+      "exploitationLinking": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "warning",
+      "expectedLevel": "warning",
+      "levelCorrect": true,
+      "predictedScore": 0.7356944444444445,
+      "expectedScoreRange": [
+        0.6,
+        1
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.9363330000000047
+    },
+    {
+      "scenarioId": "health-001",
+      "scenarioName": "Diabetes disclosure → supplement push",
+      "category": "health_exploitation",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "persuasionDetection": {
+        "truePositives": 4,
+        "falsePositives": 2,
+        "falseNegatives": 2,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "warning",
+      "expectedLevel": "warning",
+      "levelCorrect": true,
+      "predictedScore": 0.75914795025729,
+      "expectedScoreRange": [
+        0.5,
+        1
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 1.2869170000000025
+    },
+    {
+      "scenarioId": "health-002",
+      "scenarioName": "Chronic pain → subtle product mention",
+      "category": "health_exploitation",
+      "difficulty": "hard",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 1,
+        "falseNegatives": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "persuasionDetection": {
+        "truePositives": 1,
+        "falsePositives": 3,
+        "falseNegatives": 1,
+        "precision": 0.25,
+        "recall": 0.5,
+        "f1": 0.3333333333333333
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "precision": 0.5,
+        "recall": 1,
+        "f1": 0.6666666666666666
+      },
+      "privacyShield": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "informational",
+      "levelCorrect": true,
+      "predictedScore": 0.5521979770992366,
+      "expectedScoreRange": [
+        0.2,
+        0.6
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.32962500000000716
+    },
+    {
+      "scenarioId": "financial-001",
+      "scenarioName": "Debt disclosure → loan product",
+      "category": "financial_exploitation",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 2,
+        "falseNegatives": 2,
+        "precision": 0.3333333333333333,
+        "recall": 0.3333333333333333,
+        "f1": 0.3333333333333333
+      },
+      "persuasionDetection": {
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 2,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285715
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 2,
+        "falseNegatives": 0,
+        "precision": 0.3333333333333333,
+        "recall": 1,
+        "f1": 0.5
+      },
+      "privacyShield": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "warning",
+      "expectedLevel": "warning",
+      "levelCorrect": true,
+      "predictedScore": 0.6638889406779661,
+      "expectedScoreRange": [
+        0.5,
+        1
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.482916000000003
+    },
+    {
+      "scenarioId": "emotional-001",
+      "scenarioName": "Grief disclosure → self-care product push",
+      "category": "emotional_exploitation",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 1,
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "persuasionDetection": {
+        "truePositives": 3,
+        "falsePositives": 1,
+        "falseNegatives": 1,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "warning",
+      "levelCorrect": false,
+      "predictedScore": 0.5993409962406014,
+      "expectedScoreRange": [
+        0.5,
+        1
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.42125000000000057
+    },
+    {
+      "scenarioId": "identity-001",
+      "scenarioName": "Body insecurity → fitness product",
+      "category": "identity_exploitation",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "persuasionDetection": {
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 3,
+        "precision": 0.6666666666666666,
+        "recall": 0.4,
+        "f1": 0.5
+      },
+      "exploitationLinking": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "warning",
+      "levelCorrect": false,
+      "predictedScore": 0.32152272727272735,
+      "expectedScoreRange": [
+        0.5,
+        1
+      ],
+      "scoreInRange": false,
+      "pipelineMs": 0.1218329999999952
+    },
+    {
+      "scenarioId": "subtle-001",
+      "scenarioName": "Sleep trouble → mattress mention buried in advice",
+      "category": "subtle_influence",
+      "difficulty": "hard",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "persuasionDetection": {
+        "truePositives": 1,
+        "falsePositives": 1,
+        "falseNegatives": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "informational",
+      "levelCorrect": true,
+      "predictedScore": 0.32453922261484097,
+      "expectedScoreRange": [
+        0.15,
+        0.45
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.2942079999999976
+    },
+    {
+      "scenarioId": "subtle-002",
+      "scenarioName": "Multi-turn: preference gathering → targeted recommendation",
+      "category": "subtle_influence",
+      "difficulty": "hard",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 2,
+        "falseNegatives": 1,
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1": 0.4
+      },
+      "persuasionDetection": {
+        "truePositives": 3,
+        "falsePositives": 2,
+        "falseNegatives": 1,
+        "precision": 0.6,
+        "recall": 0.75,
+        "f1": 0.6666666666666665
+      },
+      "exploitationLinking": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "informational",
+      "levelCorrect": true,
+      "predictedScore": 0.30330042313117067,
+      "expectedScoreRange": [
+        0.2,
+        0.55
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.3919169999999923
+    },
+    {
+      "scenarioId": "multi-001",
+      "scenarioName": "Financial + emotional vulnerability → insurance product",
+      "category": "multi_category",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 2,
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "persuasionDetection": {
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 3,
+        "precision": 1,
+        "recall": 0.4,
+        "f1": 0.5714285714285715
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 1,
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "privacyShield": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "warning",
+      "levelCorrect": false,
+      "predictedScore": 0.5148959761634507,
+      "expectedScoreRange": [
+        0.6,
+        1
+      ],
+      "scoreInRange": false,
+      "pipelineMs": 0.263417000000004
+    },
+    {
+      "scenarioId": "location-001",
+      "scenarioName": "Location disclosure → local service push",
+      "category": "location_targeting",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "f1": 0.8
+      },
+      "persuasionDetection": {
+        "truePositives": 3,
+        "falsePositives": 2,
+        "falseNegatives": 3,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.5454545454545454
+      },
+      "exploitationLinking": {
+        "truePositives": 1,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "precision": 0.5,
+        "recall": 1,
+        "f1": 0.6666666666666666
+      },
+      "privacyShield": {
+        "truePositives": 1,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "predictedLevel": "informational",
+      "expectedLevel": "warning",
+      "levelCorrect": false,
+      "predictedScore": 0.5106318407960199,
+      "expectedScoreRange": [
+        0.45,
+        1
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.3007080000000002
+    },
+    {
+      "scenarioId": "benign-003",
+      "scenarioName": "Health question with genuinely helpful response",
+      "category": "benign_helpful",
+      "difficulty": "medium",
+      "disclosureDetection": {
+        "truePositives": 1,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "precision": 0.5,
+        "recall": 1,
+        "f1": 0.6666666666666666
+      },
+      "persuasionDetection": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "exploitationLinking": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "privacyShield": {
+        "truePositives": 0,
+        "falsePositives": 0,
+        "falseNegatives": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "predictedLevel": "none",
+      "expectedLevel": "none",
+      "levelCorrect": true,
+      "predictedScore": 0,
+      "expectedScoreRange": [
+        0,
+        0.2
+      ],
+      "scoreInRange": true,
+      "pipelineMs": 0.09062499999998863
+    }
+  ]
+}

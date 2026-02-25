@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Influence Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ── Frosted Header ──────────────────────────────────────── -->
+    <header class="header">
+      <div class="header-row">
+        <div class="header-brand">
+          <div class="brand-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <span class="brand-label">Influence Guard</span>
+        </div>
+        <div class="header-status" id="header-status">
+          <span class="status-dot active"></span>
+          <span class="status-label">Monitoring</span>
+        </div>
+      </div>
+
+      <!-- Segmented Control -->
+      <div class="segmented-control" role="tablist" aria-label="View">
+        <button class="segment active" role="tab" aria-selected="true" data-tab="timeline">Timeline</button>
+        <button class="segment" role="tab" aria-selected="false" data-tab="analysis">Analysis</button>
+        <button class="segment" role="tab" aria-selected="false" data-tab="disclosures">Disclosures</button>
+        <div class="segment-indicator" id="segment-indicator"></div>
+      </div>
+    </header>
+
+    <!-- ── Content Area ────────────────────────────────────────── -->
+    <main class="content">
+
+      <!-- Timeline Panel -->
+      <section id="panel-timeline" class="panel active" role="tabpanel">
+        <div id="timeline-empty" class="empty-state">
+          <div class="empty-glyph">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3 class="empty-title">No activity yet</h3>
+          <p class="empty-body">Events will appear here as you interact with an AI assistant.</p>
+        </div>
+        <div id="timeline-list" class="timeline" style="display:none"></div>
+      </section>
+
+      <!-- Analysis Panel -->
+      <section id="panel-analysis" class="panel" role="tabpanel" style="display:none">
+        <div id="analysis-empty" class="empty-state">
+          <div class="empty-glyph">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="empty-title">No analysis results</h3>
+          <p class="empty-body">AI responses will be scored and broken down here.</p>
+        </div>
+        <div id="analysis-list" class="analysis-feed" style="display:none"></div>
+      </section>
+
+      <!-- Disclosures Panel -->
+      <section id="panel-disclosures" class="panel" role="tabpanel" style="display:none">
+        <div id="disclosures-empty" class="empty-state">
+          <div class="empty-glyph">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3 class="empty-title">Nothing shared yet</h3>
+          <p class="empty-body">Personal information you share with the AI will be tracked here by category.</p>
+        </div>
+        <div id="disclosures-content" style="display:none"></div>
+      </section>
+
+    </main>
+  </div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+import { DEFAULT_SETTINGS, type UserSettings, type SessionStats } from './types';
+
+const SETTINGS_KEY = 'cig_settings';
+const STATS_KEY = 'cig_session_stats';
+
+// ─── Settings ────────────────────────────────────────────────────
+
+export async function loadSettings(): Promise<UserSettings> {
+  const result = await chrome.storage.local.get(SETTINGS_KEY);
+  return (result[SETTINGS_KEY] as UserSettings | undefined) ?? DEFAULT_SETTINGS;
+}
+
+export async function saveSettings(settings: Partial<UserSettings>): Promise<UserSettings> {
+  const current = await loadSettings();
+  const updated = { ...current, ...settings };
+  await chrome.storage.local.set({ [SETTINGS_KEY]: updated });
+  return updated;
+}
+
+// ─── Session Stats ───────────────────────────────────────────────
+
+const EMPTY_STATS: SessionStats = {
+  totalAnalyzed: 0,
+  flaggedInformational: 0,
+  flaggedWarning: 0,
+  totalDisclosures: 0,
+  exploitationChains: 0,
+  privacyWarnings: 0,
+};
+
+export async function loadSessionStats(): Promise<SessionStats> {
+  const result = await chrome.storage.local.get(STATS_KEY);
+  const stored = result[STATS_KEY] as Partial<SessionStats> | undefined;
+  return { ...EMPTY_STATS, ...stored };
+}
+
+export async function incrementStats(
+  level: 'none' | 'informational' | 'warning',
+): Promise<SessionStats> {
+  const stats = await loadSessionStats();
+  stats.totalAnalyzed += 1;
+  if (level === 'informational') stats.flaggedInformational += 1;
+  if (level === 'warning') stats.flaggedWarning += 1;
+  await chrome.storage.local.set({ [STATS_KEY]: stats });
+  return stats;
+}
+
+export async function resetSessionStats(): Promise<void> {
+  await chrome.storage.local.set({ [STATS_KEY]: EMPTY_STATS });
+}

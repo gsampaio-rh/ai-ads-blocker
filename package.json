@@ -1,0 +1,30 @@
+{
+  "name": "conversational-influence-guard",
+  "version": "0.1.0",
+  "description": "Chrome extension that detects persuasive signals in AI-generated responses",
+  "private": true,
+  "scripts": {
+    "dev": "webpack --watch --mode development",
+    "build": "webpack --mode production",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src/ --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx eval/run.ts",
+    "eval:json": "tsx eval/run.ts --json",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/chrome": "latest",
+    "copy-webpack-plugin": "latest",
+    "css-loader": "latest",
+    "eslint": "latest",
+    "mini-css-extract-plugin": "latest",
+    "ts-loader": "latest",
+    "tsx": "^4.21.0",
+    "typescript": "latest",
+    "vitest": "latest",
+    "webpack": "latest",
+    "webpack-cli": "latest"
+  }
+}

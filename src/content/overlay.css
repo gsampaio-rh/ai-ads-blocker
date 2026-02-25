@@ -1,0 +1,544 @@
+/* ═══════════════════════════════════════════════════════════════
+   Influence Guard — In-page overlay
+   Injected into AI chat pages via content script
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── Badge (inline pill at end of response) ─────────────────── */
+.cig-badge-wrap {
+  display: block !important;
+  position: relative !important;
+  margin-top: 12px !important;
+}
+
+.cig-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  transition: opacity 0.15s, transform 0.15s;
+  border: none;
+}
+
+.cig-badge:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.cig-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cig-badge[data-cig-level="informational"] {
+  background: rgba(255, 214, 10, 0.1);
+  color: #ffd60a;
+}
+.cig-badge[data-cig-level="informational"]::before {
+  background: #ffd60a;
+}
+
+.cig-badge[data-cig-level="warning"] {
+  background: rgba(255, 69, 58, 0.1);
+  color: #ff453a;
+  animation: cig-pulse 2s ease-in-out infinite;
+}
+.cig-badge[data-cig-level="warning"]::before {
+  background: #ff453a;
+}
+
+@keyframes cig-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ─── Analysis Card ───────────────────────────────────────────── */
+.cig-card {
+  position: fixed !important;
+  width: 520px !important;
+  max-width: 90vw !important;
+  max-height: 60vh !important;
+  overflow-y: auto;
+  background: #141414 !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  padding: 20px !important;
+  z-index: 2147483639 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #f5f5f7 !important;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.5),
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    0 0 1px rgba(0, 0, 0, 0.5) !important;
+  -webkit-font-smoothing: antialiased;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.96);
+  transform-origin: top left;
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    visibility 0.2s;
+  pointer-events: none;
+}
+
+.cig-card.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Scrollbar */
+.cig-card::-webkit-scrollbar { width: 3px; }
+.cig-card::-webkit-scrollbar-track { background: transparent; }
+.cig-card::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+/* ─── Card Header ─────────────────────────────────────────────── */
+.cig-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cig-score {
+  display: flex;
+  flex-direction: column;
+}
+
+.cig-score-val {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cig-score-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+.cig-close {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.cig-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ─── Summary ─────────────────────────────────────────────────── */
+.cig-summary {
+  font-size: 13px;
+  color: rgba(245, 245, 247, 0.6);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+/* ─── Metrics Row ─────────────────────────────────────────────── */
+.cig-metrics {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  color: rgba(245, 245, 247, 0.4);
+}
+
+.cig-metric {
+  font-weight: 500;
+}
+
+.cig-metric-alert {
+  color: #ff453a;
+  font-weight: 600;
+}
+
+.cig-metric-sep {
+  opacity: 0.3;
+}
+
+/* ─── Exploitation Alert ──────────────────────────────────────── */
+.cig-exploit {
+  background: rgba(255, 69, 58, 0.06);
+  border: 0.5px solid rgba(255, 69, 58, 0.15);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.cig-exploit-head {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ff453a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.cig-exploit-item {
+  font-size: 12px;
+  color: rgba(245, 245, 247, 0.6);
+  line-height: 1.5;
+  padding: 2px 0;
+}
+
+/* ─── Section Labels ──────────────────────────────────────────── */
+.cig-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(245, 245, 247, 0.25);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+  margin-top: 2px;
+}
+
+/* ─── Signal Highlights ───────────────────────────────────────── */
+.cig-signal {
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+
+.cig-signal-text {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffd60a;
+  line-height: 1.4;
+}
+
+.cig-signal-why {
+  display: block;
+  font-size: 11px;
+  color: rgba(245, 245, 247, 0.35);
+  margin-top: 2px;
+}
+
+/* ─── Suggestions ─────────────────────────────────────────────── */
+.cig-suggestion {
+  font-size: 12px;
+  color: rgba(10, 132, 255, 0.8);
+  padding: 3px 0;
+  line-height: 1.5;
+}
+.cig-suggestion::before {
+  content: '→ ';
+  opacity: 0.5;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Shield Widget — Grammarly-style persistent privacy monitor
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── Widget Container ────────────────────────────────────────── */
+.cig-shield {
+  position: fixed;
+  z-index: 2147483640;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  animation: cig-shield-pop 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+  pointer-events: auto;
+}
+
+@keyframes cig-shield-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ─── Icon Button ─────────────────────────────────────────────── */
+.cig-shield-icon {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s cubic-bezier(0.34, 1.4, 0.64, 1);
+  outline: none;
+}
+
+.cig-shield-icon:hover {
+  transform: scale(1.1);
+}
+.cig-shield-icon:active {
+  transform: scale(0.95);
+}
+
+.cig-shield-icon svg {
+  width: 16px;
+  height: 16px;
+  transition: opacity 0.2s;
+}
+
+/* State: idle */
+.cig-shield-icon[data-state="idle"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* State: scanning */
+.cig-shield-icon[data-state="scanning"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.4);
+  animation: cig-shield-scan 1s ease-in-out infinite;
+}
+
+@keyframes cig-shield-scan {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.1); }
+  50%      { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+}
+
+/* State: clean */
+.cig-shield-icon[data-state="clean"] {
+  background: rgba(48, 209, 88, 0.1);
+  color: #30d158;
+  box-shadow: none;
+}
+
+/* State: warning */
+.cig-shield-icon[data-state="warning"] {
+  background: rgba(255, 214, 10, 0.12);
+  color: #ffd60a;
+  box-shadow: 0 0 0 3px rgba(255, 214, 10, 0.1);
+  animation: cig-shield-warn 2s ease-in-out infinite;
+}
+
+/* State: danger */
+.cig-shield-icon[data-state="danger"] {
+  background: rgba(255, 69, 58, 0.12);
+  color: #ff453a;
+  box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.12);
+  animation: cig-shield-warn 1.5s ease-in-out infinite;
+}
+
+@keyframes cig-shield-warn {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 214, 10, 0.1); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 214, 10, 0); }
+}
+
+/* State: sent (brief green flash) */
+.cig-shield-icon[data-state="sent"] {
+  background: rgba(48, 209, 88, 0.2);
+  color: #30d158;
+  animation: cig-shield-sent 0.6s ease-out;
+}
+
+@keyframes cig-shield-sent {
+  0%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ─── Warning Count Badge ─────────────────────────────────────── */
+.cig-shield-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  color: #000;
+  pointer-events: none;
+  animation: cig-count-pop 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.cig-shield-icon[data-state="warning"] .cig-shield-count {
+  background: #ffd60a;
+}
+.cig-shield-icon[data-state="danger"] .cig-shield-count {
+  background: #ff453a;
+  color: #fff;
+}
+
+@keyframes cig-count-pop {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+/* ─── Detail Card ─────────────────────────────────────────────── */
+.cig-shield-card {
+  position: fixed;
+  z-index: 2147483641;
+  width: 340px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: #141414;
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 18px;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f5f5f7;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.5),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+  -webkit-font-smoothing: antialiased;
+  transform-origin: bottom right;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    visibility 0.2s;
+}
+
+.cig-shield-card.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.cig-shield-card::-webkit-scrollbar { width: 3px; }
+.cig-shield-card::-webkit-scrollbar-track { background: transparent; }
+.cig-shield-card::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+/* Card header */
+.cig-shield-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cig-shield-card-glyph {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.cig-shield-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cig-shield-card-subtitle {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+/* Warning item */
+.cig-shield-warning-item {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+
+.cig-shield-warning-cat {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.cig-shield-warning-cat.health { background: rgba(255,69,58,0.1); color: #ff453a; }
+.cig-shield-warning-cat.financial { background: rgba(255,159,10,0.1); color: #ff9f0a; }
+.cig-shield-warning-cat.emotional { background: rgba(191,90,242,0.1); color: #bf5af2; }
+.cig-shield-warning-cat.identity { background: rgba(255,214,10,0.1); color: #ffd60a; }
+.cig-shield-warning-cat.preferences { background: rgba(10,132,255,0.1); color: #0a84ff; }
+.cig-shield-warning-cat.location { background: rgba(48,209,88,0.1); color: #30d158; }
+.cig-shield-warning-cat.relationships { background: rgba(191,90,242,0.1); color: #bf5af2; }
+
+.cig-shield-warning-text {
+  font-size: 12px;
+  color: rgba(245, 245, 247, 0.55);
+  line-height: 1.5;
+}
+
+.cig-shield-warning-tip {
+  font-size: 11px;
+  color: rgba(245, 245, 247, 0.3);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Action buttons */
+.cig-shield-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cig-shield-btn {
+  padding: 9px 0;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.cig-shield-btn:hover { opacity: 0.8; }
+
+.cig-shield-btn-edit {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(245, 245, 247, 0.6);
+}
+
+.cig-shield-btn-send {
+  color: #000;
+}

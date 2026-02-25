@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Influence Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup" id="popup">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <span class="brand-name">Influence Guard</span>
+      </div>
+      <label class="switch" aria-label="Enable monitoring">
+        <input type="checkbox" id="enabled-toggle" checked>
+        <span class="switch-track"></span>
+      </label>
+    </header>
+
+    <!-- Score -->
+    <section class="score" id="score-section">
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 100 100">
+          <circle class="score-ring-bg" cx="50" cy="50" r="42" />
+          <circle class="score-ring-fill" id="ring-fill" cx="50" cy="50" r="42"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9" />
+        </svg>
+        <div class="score-value-wrap">
+          <span class="score-value" id="ring-value">--</span>
+        </div>
+      </div>
+      <div class="score-info">
+        <span class="score-level" id="score-level">Monitoring</span>
+        <span class="score-detail" id="score-detail">Waiting for AI responses</span>
+      </div>
+    </section>
+
+    <!-- Mode -->
+    <nav class="modes" aria-label="Analysis mode">
+      <button class="mode-btn" data-mode="passive" aria-pressed="false">Passive</button>
+      <button class="mode-btn active" data-mode="advisory" aria-pressed="true">Advisory</button>
+      <button class="mode-btn" data-mode="strict" aria-pressed="false">Strict</button>
+    </nav>
+
+    <!-- Metrics -->
+    <section class="metrics" aria-label="Session statistics">
+      <div class="metric">
+        <span class="metric-value" id="stat-analyzed">0</span>
+        <span class="metric-label">Analyzed</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-value" id="stat-flagged">0</span>
+        <span class="metric-label">Flagged</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-value" id="stat-exploits">0</span>
+        <span class="metric-label">Exploits</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-value" id="stat-disclosures">0</span>
+        <span class="metric-label">Shared</span>
+      </div>
+    </section>
+
+    <!-- Live Event -->
+    <section class="live-event" id="last-event" style="display:none">
+      <span class="live-dot" id="event-dot"></span>
+      <span class="live-text" id="event-text"></span>
+    </section>
+
+    <!-- Actions -->
+    <footer class="actions">
+      <button id="open-sidepanel" class="action-primary">Open Analysis</button>
+      <button id="open-options" class="action-secondary">Settings</button>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
