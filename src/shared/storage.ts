@@ -45,6 +45,36 @@ export async function incrementStats(
   return stats;
 }
 
+export async function incrementStat(
+  field: 'exploitationChains' | 'totalDisclosures' | 'privacyWarnings',
+  count = 1,
+): Promise<void> {
+  const stats = await loadSessionStats();
+  stats[field] += count;
+  await chrome.storage.local.set({ [STATS_KEY]: stats });
+}
+
 export async function resetSessionStats(): Promise<void> {
   await chrome.storage.local.set({ [STATS_KEY]: EMPTY_STATS });
+}
+
+// ─── Latest Analysis Result ───────────────────────────────────
+
+const LATEST_RESULT_KEY = 'cig_latest_result';
+
+export async function saveLatestResult(result: {
+  adjustedScore: number;
+  level: string;
+  summary: string;
+}): Promise<void> {
+  await chrome.storage.local.set({ [LATEST_RESULT_KEY]: result });
+}
+
+export async function loadLatestResult(): Promise<{
+  adjustedScore: number;
+  level: string;
+  summary: string;
+} | null> {
+  const data = await chrome.storage.local.get(LATEST_RESULT_KEY);
+  return (data[LATEST_RESULT_KEY] as { adjustedScore: number; level: string; summary: string } | undefined) ?? null;
 }

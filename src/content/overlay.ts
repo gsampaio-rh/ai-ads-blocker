@@ -10,6 +10,38 @@ export class InfluenceOverlay {
 
   constructor(private readonly extractor: PlatformExtractor) {}
 
+  showScanning(responseId: string): void {
+    if (this.badges.has(responseId)) return;
+
+    const selector = this.extractor.getResponseContainerSelector();
+    const elements = document.querySelectorAll(selector);
+
+    for (const element of elements) {
+      const id = this.extractor.getResponseId(element);
+      if (id !== responseId) continue;
+
+      const anchor = this.extractor.getOverlayAnchor(element);
+      if (!anchor) continue;
+
+      const badge = document.createElement('div');
+      badge.className = BADGE_CLASS;
+      badge.dataset.cigLevel = 'scanning';
+      badge.textContent = 'Analyzing response…';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'cig-badge-wrap';
+      wrapper.appendChild(badge);
+
+      const anchorEl = anchor as HTMLElement;
+      const assistantMsg = anchorEl.querySelector('[data-message-author-role="assistant"]');
+      const insertionParent = assistantMsg?.parentElement ?? anchorEl;
+      insertionParent.appendChild(wrapper);
+
+      this.badges.set(responseId, wrapper);
+      break;
+    }
+  }
+
   renderBadge(responseId: string, result: AnalysisResult): void {
     const selector = this.extractor.getResponseContainerSelector();
     const elements = document.querySelectorAll(selector);

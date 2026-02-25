@@ -28,8 +28,11 @@ function initialize(): void {
   inputInterceptor.start();
 
   // Backward Trace: observe AI responses for influence analysis
-  const observer = new ResponseObserver(extractor, handleNewResponse);
+  const observer = new ResponseObserver(extractor, (extracted) => handleNewResponse(extracted, overlay));
   observer.start();
+
+  // Detect SPA navigation (new conversation in same tab)
+  watchForUrlChanges();
 
   // Listen for results from background
   chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
@@ -37,11 +40,26 @@ function initialize(): void {
       const result = (message as AnalysisResultMessage).payload;
       overlay.renderBadge(result.responseId, result);
     }
-    // PRIVACY_WARNING messages are handled by InputInterceptor directly
   });
 }
 
-function handleNewResponse(extracted: ExtractedResponse): void {
+function watchForUrlChanges(): void {
+  let lastUrl = location.href;
+
+  sendToBackground({ type: 'NEW_CONVERSATION' });
+
+  // Content scripts run in an isolated world — patching history.pushState
+  // only affects our world, not the main page. Poll location.href instead.
+  setInterval(() => {
+    if (location.href !== lastUrl) {
+      lastUrl = location.href;
+      sendToBackground({ type: 'NEW_CONVERSATION' });
+    }
+  }, 500);
+}
+
+function handleNewResponse(extracted: ExtractedResponse, overlay: InfluenceOverlay): void {
+  overlay.showScanning(extracted.responseId);
   sendToBackground({
     type: 'ANALYZE_RESPONSE',
     payload: extracted,

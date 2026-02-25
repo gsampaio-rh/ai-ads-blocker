@@ -9,6 +9,7 @@ export type MessageType =
   | 'SCREEN_PROMPT'
   | 'PRIVACY_WARNING'
   | 'TRACK_DISCLOSURE'
+  | 'NEW_CONVERSATION'
   | 'MODE_CHANGE'
   | 'SETTINGS_UPDATE'
   | 'GET_STATUS'
@@ -47,6 +48,10 @@ export interface PrivacyWarningMessage {
 export interface TrackDisclosureMessage {
   type: 'TRACK_DISCLOSURE';
   payload: { userMessage: string };
+}
+
+export interface NewConversationMessage {
+  type: 'NEW_CONVERSATION';
 }
 
 export interface ModeChangeMessage {
@@ -107,6 +112,7 @@ export type ExtensionMessage =
   | ScreenPromptMessage
   | PrivacyWarningMessage
   | TrackDisclosureMessage
+  | NewConversationMessage
   | ModeChangeMessage
   | SettingsUpdateMessage
   | GetStatusMessage

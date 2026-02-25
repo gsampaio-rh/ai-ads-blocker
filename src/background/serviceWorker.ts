@@ -2,7 +2,7 @@ import { analyzeResponse } from '../analysis/pipeline';
 import { ConversationDisclosureMemory } from '../analysis/disclosureTracker';
 import { analyzePromptPrivacy } from '../analysis/privacyShield';
 import { judgeInfluence } from '../analysis/llmJudge';
-import { loadSettings, loadSessionStats, incrementStats } from '../shared/storage';
+import { loadSettings, loadSessionStats, incrementStats, incrementStat, saveLatestResult } from '../shared/storage';
 import { sendToTab } from '../shared/messaging';
 import { BADGE_COLORS } from '../shared/constants';
 import type {
@@ -139,6 +139,8 @@ async function handleMessage(
       return handleModeChange(message as ModeChangeMessage);
     case 'SETTINGS_UPDATE':
       return handleSettingsUpdate(message as SettingsUpdateMessage);
+    case 'NEW_CONVERSATION':
+      return handleNewConversation(sender);
     case 'GET_STATUS':
       return handleGetStatus();
     case 'GET_TIMELINE':
@@ -198,15 +200,25 @@ async function handleAnalyzeResponse(
       level: 'danger',
       meta: { chains: result.influenceLinks.chains.length, categories },
     });
+    await incrementStat('exploitationChains', result.influenceLinks.chains.length);
   }
 
-  // Always send the result to the content script so the badge renders
+  // Send to the content script (badge) and broadcast to popup/sidepanel
   if (tabId) {
     sendToTab(tabId, {
       type: 'ANALYSIS_RESULT',
       payload: result,
     });
   }
+  await saveLatestResult({
+    adjustedScore: result.adjustedScore,
+    level: result.level,
+    summary: result.transparency.summary,
+  });
+  chrome.runtime.sendMessage({
+    type: 'ANALYSIS_RESULT',
+    payload: result,
+  }).catch(() => { /* popup/sidepanel may not be open */ });
 
   if (settings.llmApiKey && result.adjustedScore > 0.2) {
     judgeInfluence(
@@ -239,6 +251,23 @@ async function handleAnalyzeResponse(
   return result;
 }
 
+// ─── New Conversation ─────────────────────────────────────────────
+
+function handleNewConversation(sender: chrome.runtime.MessageSender): { ok: true } {
+  const tabId = sender.tab?.id;
+  if (tabId) {
+    pushEvent(tabId, {
+      type: 'conversation_start',
+      title: 'New conversation',
+      detail: 'Conversation context reset',
+      level: 'info',
+    });
+    tabMemories.delete(tabId);
+    persistDisclosures();
+  }
+  return { ok: true };
+}
+
 // ─── Screen Prompt (Privacy Shield) ──────────────────────────────
 
 async function handleScreenPrompt(
@@ -260,6 +289,7 @@ async function handleScreenPrompt(
       level: result.overallRisk === 'high' ? 'danger' : 'warning',
       meta: { categories: result.warnings.map((w) => w.category), riskScore: result.riskScore },
     });
+    await incrementStat('privacyWarnings');
 
     sendToTab(sender.tab.id, { type: 'PRIVACY_WARNING', payload: result });
   }
@@ -294,6 +324,10 @@ async function handleTrackDisclosure(
       level: d.sensitivity >= 0.8 ? 'danger' : 'warning',
       meta: { category: d.category, sensitivity: d.sensitivity },
     });
+  }
+
+  if (newDisclosures.length > 0) {
+    await incrementStat('totalDisclosures', newDisclosures.length);
   }
 
   persistDisclosures();

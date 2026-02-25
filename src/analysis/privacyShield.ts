@@ -193,13 +193,15 @@ function detectExposures(text: string): DetectedExposure[] {
 }
 
 function deduplicateExposures(exposures: DetectedExposure[]): DetectedExposure[] {
-  const seen = new Set<string>();
-  return exposures.filter((e) => {
-    const key = `${e.category}:${e.matchedText.toLowerCase()}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const best = new Map<string, DetectedExposure>();
+  for (const e of exposures) {
+    const key = `${e.category}:${e.riskLevel}`;
+    const existing = best.get(key);
+    if (!existing || e.matchedText.length > existing.matchedText.length) {
+      best.set(key, e);
+    }
+  }
+  return [...best.values()];
 }
 
 function buildSuggestion(exposure: DetectedExposure): string {

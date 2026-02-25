@@ -35,7 +35,7 @@
                   stroke-dasharray="263.9" stroke-dashoffset="263.9" />
         </svg>
         <div class="score-value-wrap">
-          <span class="score-value" id="ring-value">--</span>
+          <span class="score-value" id="ring-value">0</span>
         </div>
       </div>
       <div class="score-info">
@@ -43,13 +43,6 @@
         <span class="score-detail" id="score-detail">Waiting for AI responses</span>
       </div>
     </section>
-
-    <!-- Mode -->
-    <nav class="modes" aria-label="Analysis mode">
-      <button class="mode-btn" data-mode="passive" aria-pressed="false">Passive</button>
-      <button class="mode-btn active" data-mode="advisory" aria-pressed="true">Advisory</button>
-      <button class="mode-btn" data-mode="strict" aria-pressed="false">Strict</button>
-    </nav>
 
     <!-- Metrics -->
     <section class="metrics" aria-label="Session statistics">
@@ -74,10 +67,9 @@
       </div>
     </section>
 
-    <!-- Live Event -->
-    <section class="live-event" id="last-event" style="display:none">
-      <span class="live-dot" id="event-dot"></span>
-      <span class="live-text" id="event-text"></span>
+    <!-- Compact Timeline -->
+    <section class="timeline" id="timeline-section">
+      <div class="timeline-list" id="timeline-list"></div>
     </section>
 
     <!-- Actions -->

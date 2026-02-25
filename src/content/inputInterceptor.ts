@@ -7,7 +7,7 @@ type WidgetState = 'idle' | 'scanning' | 'clean' | 'warning' | 'danger' | 'sent'
 const DEBOUNCE_MS = 300;
 const POLL_MS = 1500;
 const SENT_FLASH_MS = 800;
-const WIDGET_OFFSET_RIGHT = 110;
+const WIDGET_OFFSET_RIGHT = 130;
 const WIDGET_OFFSET_BOTTOM = 12;
 
 const SHIELD_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;

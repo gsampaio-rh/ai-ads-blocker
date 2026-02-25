@@ -1,10 +1,10 @@
 import './popup.css';
 import { loadSettings, saveSettings, loadSessionStats } from '../shared/storage';
 import { sendToBackground } from '../shared/messaging';
-import type { AnalysisMode } from '../shared/types';
-import type { ExtensionMessage, NewEventMessage } from '../shared/messaging';
+import type { TimelineEvent } from '../shared/types';
+import type { ExtensionMessage, NewEventMessage, TimelineDataMessage } from '../shared/messaging';
 
-// ─── DOM References ──────────────────────────────────────────────
+// ─── DOM ─────────────────────────────────────────────────────────
 
 const popup = document.getElementById('popup') as HTMLElement;
 const toggle = document.getElementById('enabled-toggle') as HTMLInputElement;
@@ -12,45 +12,75 @@ const ringFill = document.getElementById('ring-fill') as unknown as SVGCircleEle
 const ringValue = document.getElementById('ring-value') as HTMLElement;
 const scoreLevel = document.getElementById('score-level') as HTMLElement;
 const scoreDetail = document.getElementById('score-detail') as HTMLElement;
-const modeButtons = document.querySelectorAll('.mode-btn') as NodeListOf<HTMLButtonElement>;
 const statAnalyzed = document.getElementById('stat-analyzed') as HTMLElement;
 const statFlagged = document.getElementById('stat-flagged') as HTMLElement;
 const statExploits = document.getElementById('stat-exploits') as HTMLElement;
 const statDisclosures = document.getElementById('stat-disclosures') as HTMLElement;
-const lastEventSection = document.getElementById('last-event') as HTMLElement;
-const eventDot = document.getElementById('event-dot') as HTMLElement;
-const eventText = document.getElementById('event-text') as HTMLElement;
+const timelineList = document.getElementById('timeline-list') as HTMLElement;
 const openSidepanel = document.getElementById('open-sidepanel') as HTMLElement;
 const openOptions = document.getElementById('open-options') as HTMLElement;
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 42;
+const MAX_ROWS = 8;
+
+let timeline: TimelineEvent[] = [];
 
 // ─── Initialize ──────────────────────────────────────────────────
 
 async function initialize(): Promise<void> {
-  const settings = await loadSettings();
-  const stats = await loadSessionStats();
+  const [settings, stats] = await Promise.all([
+    loadSettings(),
+    loadSessionStats(),
+  ]);
 
   toggle.checked = settings.enabled;
-  setDisabledState(!settings.enabled);
+  if (!settings.enabled) popup.classList.add('disabled');
 
-  modeButtons.forEach((btn) => {
-    const mode = btn.dataset.mode as AnalysisMode;
-    btn.classList.toggle('active', mode === settings.mode);
-    btn.setAttribute('aria-pressed', String(mode === settings.mode));
-  });
+  updateStats(stats);
 
-  statAnalyzed.textContent = String(stats.totalAnalyzed);
-  statFlagged.textContent = String(stats.flaggedInformational + stats.flaggedWarning);
-  statExploits.textContent = String(stats.exploitationChains);
-  statDisclosures.textContent = String(stats.totalDisclosures);
+  const tlResponse = await sendToBackground({ type: 'GET_TIMELINE' }) as TimelineDataMessage | undefined;
+  if (tlResponse && 'payload' in tlResponse) {
+    timeline = tlResponse.payload;
+  }
 
-  setRingScore(0, 'none');
+  applyLatestScore();
+  renderTimeline();
+  updateTimelineDerivedStats();
 }
 
 // ─── Score Ring ──────────────────────────────────────────────────
 
-function setRingScore(score: number, level: 'none' | 'informational' | 'warning'): void {
+function currentConversationEvents(): TimelineEvent[] {
+  const lastConvStart = [...timeline]
+    .reverse()
+    .findIndex((e) => e.type === 'conversation_start');
+
+  if (lastConvStart === -1) return timeline;
+
+  const boundaryIndex = timeline.length - 1 - lastConvStart;
+  return timeline.slice(boundaryIndex);
+}
+
+function applyLatestScore(): void {
+  const conversationEvents = currentConversationEvents();
+  const scored = [...conversationEvents]
+    .reverse()
+    .find((e) => e.meta && typeof e.meta.score === 'number');
+
+  if (scored && scored.meta) {
+    const score = scored.meta.score as number;
+    const level = score >= 0.6 ? 'warning' : score >= 0.3 ? 'informational' : 'none';
+    setRing(score, level as 'none' | 'informational' | 'warning');
+
+    const detail = scored.detail.replace(/\n+/g, ' ').trim();
+    scoreDetail.textContent = `This response contains: ${detail}`;
+  } else {
+    setRing(0, 'none');
+    scoreDetail.textContent = 'Waiting for AI responses';
+  }
+}
+
+function setRing(score: number, level: 'none' | 'informational' | 'warning'): void {
   const offset = RING_CIRCUMFERENCE * (1 - score);
   ringFill.style.strokeDashoffset = String(offset);
 
@@ -61,33 +91,79 @@ function setRingScore(score: number, level: 'none' | 'informational' | 'warning'
   ringValue.textContent = score > 0 ? score.toFixed(2) : '0';
   ringValue.classList.toggle('idle', score === 0);
 
-  const levelLabels = { none: 'Clean', informational: 'Signals Found', warning: 'Warning' };
-  scoreLevel.textContent = levelLabels[level];
-
-  // Stop scanning animation when a result arrives
-  const ringWrap = document.querySelector('.score-ring-wrap') as HTMLElement;
-  ringWrap?.classList.remove('scanning');
+  const labels = { none: 'Clean', informational: 'Signals Found', warning: 'Warning' };
+  scoreLevel.textContent = labels[level];
 }
 
-// ─── Events ──────────────────────────────────────────────────────
+// ─── Compact Timeline ───────────────────────────────────────────
 
-function showEvent(title: string, level: 'info' | 'success' | 'warning' | 'danger'): void {
-  lastEventSection.style.display = 'flex';
-  eventText.textContent = title;
-  eventDot.className = 'live-dot';
-  if (level === 'warning') eventDot.classList.add('warning');
-  if (level === 'danger') eventDot.classList.add('danger');
-}
+function renderTimeline(): void {
+  const recent = [...timeline].reverse().slice(0, MAX_ROWS);
 
-function setDisabledState(disabled: boolean): void {
-  popup.classList.toggle('disabled', disabled);
-  if (disabled) {
-    scoreLevel.textContent = 'Disabled';
-    scoreDetail.textContent = 'Toggle on to start monitoring';
-  } else {
-    scoreLevel.textContent = 'Monitoring';
-    scoreDetail.textContent = 'Waiting for AI responses';
+  if (recent.length === 0) {
+    timelineList.innerHTML = '';
+    return;
   }
+
+  timelineList.innerHTML = recent.map(renderRow).join('');
+}
+
+function renderRow(event: TimelineEvent): string {
+  const time = relativeTime(event.timestamp);
+
+  let scoreHtml = '';
+  if (event.meta && typeof event.meta.score === 'number') {
+    const s = event.meta.score as number;
+    const cls = s >= 0.6 ? 'high' : s >= 0.3 ? 'mid' : 'low';
+    scoreHtml = `<span class="tl-score ${cls}">${s.toFixed(2)}</span>`;
+  }
+
+  const detail = event.detail
+    ? `<div class="tl-detail">${esc(event.detail)}</div>`
+    : '';
+
+  return `
+    <div class="tl-item">
+      <div class="tl-row">
+        <span class="tl-dot ${event.level}"></span>
+        <span class="tl-text">${esc(event.title)}</span>
+        ${scoreHtml}
+        <span class="tl-time">${time}</span>
+      </div>
+      ${detail}
+    </div>
+  `;
+}
+
+// ─── Stats ───────────────────────────────────────────────────────
+
+function updateStats(stats: { totalAnalyzed: number; flaggedInformational: number; flaggedWarning: number }): void {
+  statAnalyzed.textContent = String(stats.totalAnalyzed);
+  statFlagged.textContent = String(stats.flaggedInformational + stats.flaggedWarning);
+}
+
+function updateTimelineDerivedStats(): void {
+  const exploits = timeline.filter((e) => e.type === 'exploitation_found').length;
+  const disclosures = timeline.filter((e) => e.type === 'disclosure_detected').length;
+  statExploits.textContent = String(exploits);
+  statDisclosures.textContent = String(disclosures);
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────
+
+function relativeTime(ts: number): string {
+  const diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 5) return 'now';
+  if (diff < 60) return `${diff}s`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+  return `${Math.floor(diff / 86400)}d`;
+}
+
+function esc(text: string): string {
+  const d = document.createElement('span');
+  d.textContent = text;
+  return d.innerHTML;
 }
 
 // ─── Listeners ───────────────────────────────────────────────────
@@ -95,17 +171,7 @@ function setDisabledState(disabled: boolean): void {
 toggle.addEventListener('change', async () => {
   const enabled = toggle.checked;
   await saveSettings({ enabled });
-  setDisabledState(!enabled);
-});
-
-modeButtons.forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const mode = btn.dataset.mode as AnalysisMode;
-    modeButtons.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
-    btn.classList.add('active');
-    btn.setAttribute('aria-pressed', 'true');
-    await sendToBackground({ type: 'MODE_CHANGE', payload: { mode } });
-  });
+  popup.classList.toggle('disabled', !enabled);
 });
 
 openSidepanel.addEventListener('click', async () => {
@@ -126,24 +192,11 @@ openOptions.addEventListener('click', () => {
 chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
   if (message.type === 'NEW_EVENT') {
     const event = (message as NewEventMessage).payload;
-    showEvent(event.title, event.level);
-
-    // Show scanning animation when a response is being processed
-    if (event.type === 'user_message' || event.type === 'response_analyzed') {
-      const ringWrap = document.querySelector('.score-ring-wrap') as HTMLElement;
-      ringWrap?.classList.add('scanning');
-    }
-  }
-  if (message.type === 'ANALYSIS_RESULT') {
-    const result = message.payload;
-    setRingScore(result.adjustedScore, result.level);
-    scoreDetail.textContent = result.transparency.summary;
-    loadSessionStats().then((stats) => {
-      statAnalyzed.textContent = String(stats.totalAnalyzed);
-      statFlagged.textContent = String(stats.flaggedInformational + stats.flaggedWarning);
-      statExploits.textContent = String(stats.exploitationChains);
-      statDisclosures.textContent = String(stats.totalDisclosures);
-    });
+    timeline.push(event);
+    applyLatestScore();
+    renderTimeline();
+    updateTimelineDerivedStats();
+    loadSessionStats().then(updateStats);
   }
 });
 

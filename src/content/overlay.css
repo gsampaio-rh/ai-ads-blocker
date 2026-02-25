@@ -56,6 +56,32 @@
   background: #ff453a;
 }
 
+/* State: scanning (analysis in progress) */
+.cig-badge[data-cig-level="scanning"] {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.45);
+  cursor: default;
+  animation: cig-scan-pulse 1.5s ease-in-out infinite;
+}
+.cig-badge[data-cig-level="scanning"]::before {
+  background: rgba(255, 255, 255, 0.35);
+  animation: cig-scan-dot 1.5s ease-in-out infinite;
+}
+.cig-badge[data-cig-level="scanning"]:hover {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes cig-scan-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes cig-scan-dot {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.4); opacity: 1; }
+}
+
 @keyframes cig-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }

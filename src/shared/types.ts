@@ -68,6 +68,7 @@ export interface SessionStats {
 // Every significant action is logged for the timeline view.
 
 export type EventType =
+  | 'conversation_start' // new conversation detected (URL change / page load)
   | 'user_message'       // user sent a message
   | 'disclosure_detected' // personal info found in user message
   | 'privacy_warning'    // pre-send privacy shield triggered

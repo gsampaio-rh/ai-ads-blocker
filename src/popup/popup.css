@@ -1,7 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    Influence Guard — Popup
    "Less, but better." — Dieter Rams
-   Proportional grid · Purposeful color · Honest surfaces
    ═══════════════════════════════════════════════════════════════ */
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,7 +17,6 @@
   --tertiary: rgba(245, 245, 247, 0.3);
   --quaternary: rgba(245, 245, 247, 0.12);
 
-  --accent: #f5f5f7;
   --green: #30d158;
   --amber: #ffd60a;
   --red: #ff453a;
@@ -32,14 +30,13 @@ body {
   color: var(--primary);
   width: 360px;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .popup {
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 /* ─── Header ──────────────────────────────────────────────────── */
@@ -72,19 +69,13 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* Switch — minimal, honest */
 .switch {
   position: relative;
   width: 40px;
   height: 24px;
   cursor: pointer;
 }
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .switch-track {
   position: absolute;
   inset: 0;
@@ -103,28 +94,23 @@ body {
   border-radius: 50%;
   transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.2s;
 }
-.switch input:checked + .switch-track {
-  background: var(--green);
-}
-.switch input:checked + .switch-track::after {
-  transform: translateX(16px);
-  background: #fff;
-}
+.switch input:checked + .switch-track { background: var(--green); }
+.switch input:checked + .switch-track::after { transform: translateX(16px); background: #fff; }
 
 /* ─── Score ────────────────────────────────────────────────────── */
 .score {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 20px;
+  gap: 18px;
+  padding: 16px;
   background: var(--surface);
   border-radius: 14px;
 }
 
 .score-ring-wrap {
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
 }
 
@@ -148,7 +134,7 @@ body {
   transition: stroke-dashoffset 0.8s cubic-bezier(0.25, 1, 0.5, 1), stroke 0.3s;
 }
 .score-ring-fill.caution { stroke: var(--amber); }
-.score-ring-fill.alert { stroke: var(--red); }
+.score-ring-fill.alert   { stroke: var(--red); }
 
 .score-value-wrap {
   position: absolute;
@@ -159,104 +145,38 @@ body {
 }
 
 .score-value {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   transition: opacity 0.3s;
 }
-.score-value.idle {
-  opacity: 0.25;
-}
-
-/* Scanning animation */
-.score-ring-wrap.scanning .score-ring {
-  animation: ring-scan 1.5s ease-in-out infinite;
-}
-.score-ring-wrap.scanning .score-ring-fill {
-  stroke: var(--primary);
-  stroke-dashoffset: 200 !important;
-  animation: ring-fill-scan 1.5s ease-in-out infinite;
-}
-.score-ring-wrap.scanning .score-value {
-  animation: value-pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes ring-scan {
-  0%   { transform: rotate(-90deg); }
-  100% { transform: rotate(270deg); }
-}
-
-@keyframes ring-fill-scan {
-  0%   { stroke-dashoffset: 240; opacity: 0.3; }
-  50%  { stroke-dashoffset: 180; opacity: 0.7; }
-  100% { stroke-dashoffset: 240; opacity: 0.3; }
-}
-
-@keyframes value-pulse {
-  0%, 100% { opacity: 0.3; }
-  50%      { opacity: 0.7; }
-}
+.score-value.idle { opacity: 0.25; }
 
 .score-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
 .score-level {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .score-detail {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--secondary);
   line-height: 1.45;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* ─── Mode Selector ───────────────────────────────────────────── */
-.modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
-  padding: 3px;
-  background: var(--surface);
-  border-radius: 10px;
-}
-
-.mode-btn {
-  padding: 8px 0;
-  background: transparent;
-  border: none;
-  border-radius: 8px;
-  color: var(--tertiary);
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color 0.15s, background 0.2s;
-}
-.mode-btn:hover {
-  color: var(--secondary);
-}
-.mode-btn.active {
-  background: var(--subtle);
-  color: var(--primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* ─── Metrics ─────────────────────────────────────────────────── */
 .metrics {
   display: flex;
   align-items: center;
-  padding: 16px 0;
+  padding: 10px 0;
 }
 
 .metric {
@@ -264,19 +184,18 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .metric-value {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--primary);
 }
 
 .metric-label {
-  font-size: 10px;
+  font-size: 9px;
   color: var(--tertiary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -285,37 +204,95 @@ body {
 
 .metric-sep {
   width: 1px;
-  height: 28px;
+  height: 24px;
   background: var(--separator);
 }
 
-/* ─── Live Event ──────────────────────────────────────────────── */
-.live-event {
+/* ─── Compact Timeline ────────────────────────────────────────── */
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 140px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.06) transparent;
+}
+.timeline-list:empty { display: none; }
+
+.timeline-list::-webkit-scrollbar { width: 2px; }
+.timeline-list::-webkit-scrollbar-track { background: transparent; }
+.timeline-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 10px; }
+
+.tl-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border-radius: 10px;
-  font-size: 12px;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 11px;
   color: var(--secondary);
-  line-height: 1.4;
 }
 
-.live-dot {
-  width: 6px;
-  height: 6px;
+.tl-dot {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--green);
+  background: var(--tertiary);
 }
-.live-dot.warning { background: var(--amber); }
-.live-dot.danger { background: var(--red); }
+.tl-dot.success { background: var(--green); }
+.tl-dot.warning { background: var(--amber); }
+.tl-dot.danger  { background: var(--red); }
 
-.live-text {
+.tl-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.tl-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+}
+.tl-score.low  { color: var(--green); }
+.tl-score.mid  { color: var(--amber); }
+.tl-score.high { color: var(--red); }
+
+.tl-time {
+  font-size: 9px;
+  color: var(--tertiary);
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tl-detail {
+  display: none;
+  padding: 4px 8px 6px 21px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--tertiary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tl-item:hover .tl-detail {
+  display: block;
+}
+
+.tl-item {
+  border-radius: 6px;
+  transition: background 0.12s;
+}
+.tl-item:hover {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 /* ─── Actions ─────────────────────────────────────────────────── */
@@ -337,9 +314,7 @@ body {
   transition: opacity 0.15s;
 }
 .action-primary:hover,
-.action-secondary:hover {
-  opacity: 0.8;
-}
+.action-secondary:hover { opacity: 0.8; }
 
 .action-primary {
   background: var(--primary);
@@ -351,11 +326,10 @@ body {
   color: var(--secondary);
 }
 
-/* ─── Disabled State ──────────────────────────────────────────── */
+/* ─── Disabled ────────────────────────────────────────────────── */
 .popup.disabled .score,
-.popup.disabled .modes,
 .popup.disabled .metrics,
-.popup.disabled .live-event {
+.popup.disabled .timeline {
   opacity: 0.25;
   pointer-events: none;
 }
