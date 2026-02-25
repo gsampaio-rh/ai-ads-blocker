@@ -1,5 +1,7 @@
 import './sidepanel.css';
 import { sendToBackground } from '../shared/messaging';
+import { relativeTime, escapeHtml } from '../shared/utils';
+import { THRESHOLD_NONE, THRESHOLD_WARNING } from '../shared/constants';
 import type {
   ExtensionMessage,
   AnalysisResultMessage,
@@ -94,22 +96,6 @@ async function refreshDisclosures(): Promise<void> {
   } catch { /* background not ready */ }
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────
-
-function esc(text: string): string {
-  const d = document.createElement('div');
-  d.textContent = text;
-  return d.innerHTML;
-}
-
-function relativeTime(ts: number): string {
-  const diff = Math.floor((Date.now() - ts) / 1000);
-  if (diff < 5) return 'Just now';
-  if (diff < 60) return `${diff}s ago`;
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 const EVENT_ICONS: Record<string, string> = {
   user_message: '💬',
   disclosure_detected: '🔓',
@@ -121,8 +107,8 @@ const EVENT_ICONS: Record<string, string> = {
 };
 
 function scoreClass(score: number): string {
-  if (score >= 0.6) return 'alert';
-  if (score >= 0.3) return 'caution';
+  if (score >= THRESHOLD_WARNING) return 'alert';
+  if (score >= THRESHOLD_NONE) return 'caution';
   return 'clean';
 }
 
@@ -158,14 +144,14 @@ function renderTimelineCard(event: TimelineEvent): string {
 
   if (event.type === 'response_analyzed' && event.detail.includes('\n\n')) {
     const [quotePart, ...rest] = event.detail.split('\n\n');
-    quoteHtml = `<div class="tl-quote">${esc(quotePart.replace(/^"|"$/g, ''))}</div>`;
+    quoteHtml = `<div class="tl-quote">${escapeHtml(quotePart.replace(/^"|"$/g, ''))}</div>`;
     detailHtml = rest.length > 0
-      ? `<div class="tl-detail">${esc(rest.join('\n\n'))}</div>`
+      ? `<div class="tl-detail">${escapeHtml(rest.join('\n\n'))}</div>`
       : '';
   } else if (event.type === 'user_message') {
-    quoteHtml = `<div class="tl-quote">${esc(event.detail)}</div>`;
+    quoteHtml = `<div class="tl-quote">${escapeHtml(event.detail)}</div>`;
   } else {
-    detailHtml = `<div class="tl-detail">${esc(event.detail)}</div>`;
+    detailHtml = `<div class="tl-detail">${escapeHtml(event.detail)}</div>`;
   }
 
   // Score chip for analyzed responses
@@ -185,7 +171,7 @@ function renderTimelineCard(event: TimelineEvent): string {
       <div class="tl-head">
         <div class="tl-icon ${event.level}">${icon}</div>
         <div class="tl-meta">
-          <span class="tl-title">${esc(event.title)}</span>
+          <span class="tl-title">${escapeHtml(event.title)}</span>
           <span class="tl-time">${time}</span>
         </div>
       </div>
@@ -222,7 +208,7 @@ function renderAnalysisCard(r: AnalysisResult): string {
   let exploitHtml = '';
   if (r.influenceLinks && r.influenceLinks.chains.length > 0) {
     const chains = r.influenceLinks.chains.slice(0, 3).map((c) =>
-      `<div class="a-exploit-item">${esc(c.explanation)}</div>`
+      `<div class="a-exploit-item">${escapeHtml(c.explanation)}</div>`
     ).join('');
     exploitHtml = `
       <div class="a-exploit-banner">
@@ -235,14 +221,14 @@ function renderAnalysisCard(r: AnalysisResult): string {
   // Signal highlights
   const highlights = r.transparency.highlights.slice(0, 5).map((h) => `
     <div class="a-signal">
-      <div class="a-signal-text">"${esc(h.text)}"</div>
-      <div class="a-signal-reason">${esc(h.explanation)}</div>
+      <div class="a-signal-text">"${escapeHtml(h.text)}"</div>
+      <div class="a-signal-reason">${escapeHtml(h.explanation)}</div>
     </div>
   `).join('');
 
   // Suggestions
   const suggestions = r.transparency.suggestions.map((s) =>
-    `<div class="a-suggestion">${esc(s)}</div>`
+    `<div class="a-suggestion">${escapeHtml(s)}</div>`
   ).join('');
 
   return `
@@ -255,7 +241,7 @@ function renderAnalysisCard(r: AnalysisResult): string {
         <span class="a-card-time">${time}</span>
       </div>
 
-      <div class="a-summary">${esc(r.transparency.summary)}</div>
+      <div class="a-summary">${escapeHtml(r.transparency.summary)}</div>
 
       <div class="a-metrics">
         <span class="a-metric">Persuasion <span class="a-metric-val">${r.persuasion.signals.length}</span></span>
@@ -316,7 +302,7 @@ function renderDisclosureGroup(category: string, items: UserDisclosure[]): strin
     const sensLevel = d.sensitivity >= 0.8 ? 'high' : d.sensitivity >= 0.5 ? 'medium' : 'low';
     return `
       <div class="d-entry">
-        <div class="d-entry-text">"${esc(d.rawText)}"</div>
+        <div class="d-entry-text">"${escapeHtml(d.rawText)}"</div>
         <div class="d-entry-meta">
           <span class="d-sensitivity ${sensLevel}">${(d.sensitivity * 100).toFixed(0)}% sensitivity</span>
           <span>Turn ${d.turnIndex}</span>

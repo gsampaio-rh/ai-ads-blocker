@@ -3,16 +3,16 @@ import { chatgptExtractor } from './chatgpt';
 import { claudeExtractor } from './claude';
 import { geminiExtractor } from './gemini';
 
-const EXTRACTORS: PlatformExtractor[] = [
-  chatgptExtractor,
-  claudeExtractor,
-  geminiExtractor,
-];
+const registry: PlatformExtractor[] = [];
 
-/**
- * Detects which AI platform the current page belongs to
- * and returns the appropriate DOM extractor.
- */
-export function detectPlatform(url: string): PlatformExtractor | null {
-  return EXTRACTORS.find((extractor) => extractor.matches(url)) ?? null;
+export function registerPlatform(extractor: PlatformExtractor): void {
+  registry.push(extractor);
 }
+
+export function detectPlatform(url: string): PlatformExtractor | null {
+  return registry.find((extractor) => extractor.matches(url)) ?? null;
+}
+
+registerPlatform(chatgptExtractor);
+registerPlatform(claudeExtractor);
+registerPlatform(geminiExtractor);

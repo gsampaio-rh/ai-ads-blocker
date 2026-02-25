@@ -1,9 +1,6 @@
 import type { PlatformExtractor } from './types';
+import { hashCode } from '../../shared/utils';
 
-/**
- * Extractor for Gemini (gemini.google.com).
- * DOM structure may change — selectors are isolated here.
- */
 export const geminiExtractor: PlatformExtractor = {
   platform: 'gemini',
 
@@ -32,13 +29,7 @@ export const geminiExtractor: PlatformExtractor = {
   },
 
   getResponseId(element: Element): string {
-    const text = element.textContent ?? '';
-    let hash = 0;
-    for (let i = 0; i < Math.min(text.length, 200); i++) {
-      hash = ((hash << 5) - hash) + text.charCodeAt(i);
-      hash |= 0;
-    }
-    return `gemini-${Math.abs(hash).toString(36)}`;
+    return `gemini-${hashCode(element.textContent ?? '')}`;
   },
 
   getOverlayAnchor(element: Element): Element | null {

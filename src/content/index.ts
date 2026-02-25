@@ -3,6 +3,7 @@ import { ResponseObserver } from './observer';
 import { InfluenceOverlay } from './overlay';
 import { InputInterceptor } from './inputInterceptor';
 import { sendToBackground } from '../shared/messaging';
+import { URL_POLL_MS } from '../shared/constants';
 import type { AnalysisResultMessage, ExtensionMessage } from '../shared/messaging';
 import type { ExtractedResponse } from '../shared/types';
 
@@ -23,54 +24,48 @@ function initialize(): void {
 
   const overlay = new InfluenceOverlay(extractor);
 
-  // Forward Shield: intercept user input for privacy screening
   const inputInterceptor = new InputInterceptor(extractor, handlePromptSent);
   inputInterceptor.start();
 
-  // Backward Trace: observe AI responses for influence analysis
   const observer = new ResponseObserver(extractor, (extracted) => handleNewResponse(extracted, overlay));
   observer.start();
 
-  // Detect SPA navigation (new conversation in same tab)
-  watchForUrlChanges();
+  const urlPollId = watchForUrlChanges();
 
-  // Listen for results from background
   chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
     if (message.type === 'ANALYSIS_RESULT') {
       const result = (message as AnalysisResultMessage).payload;
       overlay.renderBadge(result.responseId, result);
     }
   });
+
+  window.addEventListener('unload', () => {
+    clearInterval(urlPollId);
+    observer.stop();
+    inputInterceptor.stop();
+    overlay.removeAll();
+  });
 }
 
-function watchForUrlChanges(): void {
+function watchForUrlChanges(): ReturnType<typeof setInterval> {
   let lastUrl = location.href;
-
   sendToBackground({ type: 'NEW_CONVERSATION' });
 
-  // Content scripts run in an isolated world — patching history.pushState
-  // only affects our world, not the main page. Poll location.href instead.
-  setInterval(() => {
+  return setInterval(() => {
     if (location.href !== lastUrl) {
       lastUrl = location.href;
       sendToBackground({ type: 'NEW_CONVERSATION' });
     }
-  }, 500);
+  }, URL_POLL_MS);
 }
 
 function handleNewResponse(extracted: ExtractedResponse, overlay: InfluenceOverlay): void {
   overlay.showScanning(extracted.responseId);
-  sendToBackground({
-    type: 'ANALYZE_RESPONSE',
-    payload: extracted,
-  });
+  sendToBackground({ type: 'ANALYZE_RESPONSE', payload: extracted });
 }
 
 function handlePromptSent(promptText: string): void {
-  sendToBackground({
-    type: 'TRACK_DISCLOSURE',
-    payload: { userMessage: promptText },
-  });
+  sendToBackground({ type: 'TRACK_DISCLOSURE', payload: { userMessage: promptText } });
 }
 
 initialize();

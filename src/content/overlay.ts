@@ -1,5 +1,7 @@
 import type { PlatformExtractor } from './platforms/types';
 import type { AnalysisResult } from '../analysis/types';
+import { escapeHtml } from '../shared/utils';
+import { ANALYSIS_CARD_WIDTH } from '../shared/constants';
 
 const BADGE_CLASS = 'cig-badge';
 const CARD_CLASS = 'cig-card';
@@ -7,6 +9,7 @@ const CARD_CLASS = 'cig-card';
 export class InfluenceOverlay {
   private badges = new Map<string, HTMLElement>();
   private cards = new Map<string, HTMLElement>();
+  private closeHandlers: (() => void)[] = [];
 
   constructor(private readonly extractor: PlatformExtractor) {}
 
@@ -95,8 +98,8 @@ export class InfluenceOverlay {
     // Build highlights (max 3)
     const highlightsHtml = result.transparency.highlights.slice(0, 3).map((h) =>
       `<div class="cig-signal">
-        <span class="cig-signal-text">"${esc(h.text)}"</span>
-        <span class="cig-signal-why">${esc(h.explanation)}</span>
+        <span class="cig-signal-text">"${escapeHtml(h.text)}"</span>
+        <span class="cig-signal-why">${escapeHtml(h.explanation)}</span>
       </div>`
     ).join('');
 
@@ -104,7 +107,7 @@ export class InfluenceOverlay {
     let exploitHtml = '';
     if (chainCount > 0) {
       const chains = result.influenceLinks.chains.slice(0, 2).map((c) =>
-        `<div class="cig-exploit-item">${esc(c.explanation)}</div>`
+        `<div class="cig-exploit-item">${escapeHtml(c.explanation)}</div>`
       ).join('');
       exploitHtml = `
         <div class="cig-exploit">
@@ -116,7 +119,7 @@ export class InfluenceOverlay {
 
     // Suggestions (max 2)
     const suggestionsHtml = result.transparency.suggestions.slice(0, 2).map((s) =>
-      `<div class="cig-suggestion">${esc(s)}</div>`
+      `<div class="cig-suggestion">${escapeHtml(s)}</div>`
     ).join('');
 
     card.innerHTML = `
@@ -127,7 +130,7 @@ export class InfluenceOverlay {
         </div>
         <button class="cig-close" aria-label="Close">×</button>
       </div>
-      <div class="cig-summary">${esc(result.transparency.summary)}</div>
+      <div class="cig-summary">${escapeHtml(result.transparency.summary)}</div>
       <div class="cig-metrics">
         <span class="cig-metric">${signals.length} signal${signals.length !== 1 ? 's' : ''}</span>
         <span class="cig-metric-sep">·</span>
@@ -145,7 +148,7 @@ export class InfluenceOverlay {
 
     const positionCard = (): void => {
       const rect = badge.getBoundingClientRect();
-      const cardWidth = 520;
+      const cardWidth = ANALYSIS_CARD_WIDTH;
       const cardHeight = card.offsetHeight || 400;
       const gap = 8;
 
@@ -190,12 +193,14 @@ export class InfluenceOverlay {
       card.classList.remove('visible');
     });
 
-    document.addEventListener('click', () => {
+    const closeHandler = () => {
       if (cardVisible) {
         cardVisible = false;
         card.classList.remove('visible');
       }
-    });
+    };
+    document.addEventListener('click', closeHandler);
+    this.closeHandlers.push(closeHandler);
 
     card.addEventListener('click', (e) => e.stopPropagation());
 
@@ -217,11 +222,7 @@ export class InfluenceOverlay {
     this.badges.clear();
     this.cards.forEach((card) => card.remove());
     this.cards.clear();
+    this.closeHandlers.forEach((h) => document.removeEventListener('click', h));
+    this.closeHandlers = [];
   }
-}
-
-function esc(text: string): string {
-  const d = document.createElement('span');
-  d.textContent = text;
-  return d.innerHTML;
 }

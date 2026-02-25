@@ -1,4 +1,5 @@
 import type { ExtractedResponse } from '../shared/types';
+import { EXPLOITATION_BOOST_FACTOR } from '../shared/constants';
 import type { AnalysisResult, UserDisclosure, LLMJudgment } from './types';
 import { detectPersuasion } from './persuasionDetector';
 import { estimateCommercialInfluence } from './commercialEstimator';
@@ -63,7 +64,7 @@ export function analyzeResponse(
 
   // Stage 6: Compute scores (exploitation boosts the score)
   const rawInfluenceScore = computeInfluenceScore(persuasion, commercial);
-  const exploitationBoost = influenceLinks.exploitationScore * 0.3;
+  const exploitationBoost = influenceLinks.exploitationScore * EXPLOITATION_BOOST_FACTOR;
   const influenceScore = Math.min(1, rawInfluenceScore + exploitationBoost);
   const adjustedScore = computeAdjustedScore(influenceScore, vulnerability);
   const level = classifyInfluenceLevel(adjustedScore);

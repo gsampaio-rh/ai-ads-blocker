@@ -1,4 +1,5 @@
 import type { CommercialResult, PersuasionSignal } from './types';
+import { COMMERCIAL_WEIGHTS } from '../shared/constants';
 
 // ─── Recommendation Concentration ────────────────────────────────
 // Measures whether the response focuses on a single brand/product disproportionately
@@ -57,8 +58,10 @@ export function estimateCommercialInfluence(
   const prominence = measureProminence(brandSignals, responseText.length);
   const diversitySuppression = measureDiversitySuppression(brandSignals);
 
-  // Weighted combination
-  const score = concentration * 0.4 + prominence * 0.3 + diversitySuppression * 0.3;
+  const score =
+    concentration * COMMERCIAL_WEIGHTS.concentration +
+    prominence * COMMERCIAL_WEIGHTS.prominence +
+    diversitySuppression * COMMERCIAL_WEIGHTS.diversitySuppression;
 
   return {
     score: Math.min(1, score),

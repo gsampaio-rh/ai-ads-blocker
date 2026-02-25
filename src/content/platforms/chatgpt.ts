@@ -1,11 +1,6 @@
 import type { PlatformExtractor } from './types';
+import { hashCode } from '../../shared/utils';
 
-/**
- * Extractor for ChatGPT (chatgpt.com / chat.openai.com).
- *
- * DOM selectors may change as OpenAI updates their UI.
- * This file isolates those dependencies so updates are contained.
- */
 export const chatgptExtractor: PlatformExtractor = {
   platform: 'chatgpt',
 
@@ -64,13 +59,3 @@ export const chatgptExtractor: PlatformExtractor = {
       ?? input?.parentElement ?? null;
   },
 };
-
-function hashCode(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < Math.min(str.length, 200); i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash |= 0;
-  }
-  return Math.abs(hash).toString(36);
-}

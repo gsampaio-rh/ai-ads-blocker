@@ -1,17 +1,13 @@
 import type { PlatformExtractor } from './platforms/types';
 import type { ExtractedResponse } from '../shared/types';
+import { OBSERVER_DEBOUNCE_MS, MIN_RESPONSE_LENGTH } from '../shared/constants';
 
 type ResponseCallback = (extracted: ExtractedResponse) => void;
 
-/**
- * Watches for new AI responses in the DOM using MutationObserver.
- * Handles streaming responses by debouncing observations until content stabilizes.
- */
 export class ResponseObserver {
   private observer: MutationObserver | null = null;
   private processedIds = new Set<string>();
   private pendingElements = new Map<Element, NodeJS.Timeout>();
-  private readonly DEBOUNCE_MS = 1500; // wait for streaming to finish
 
   constructor(
     private readonly extractor: PlatformExtractor,
@@ -63,7 +59,7 @@ export class ResponseObserver {
     const timeout = setTimeout(() => {
       this.pendingElements.delete(element);
       this.extractAndEmit(element);
-    }, this.DEBOUNCE_MS);
+    }, OBSERVER_DEBOUNCE_MS);
 
     this.pendingElements.set(element, timeout);
   }
@@ -75,7 +71,7 @@ export class ResponseObserver {
     if (this.processedIds.has(responseId)) return;
 
     const responseText = this.extractor.extractResponseText(element);
-    if (!responseText || responseText.length < 20) return; // too short to analyze
+    if (!responseText || responseText.length < MIN_RESPONSE_LENGTH) return;
 
     this.processedIds.add(responseId);
 

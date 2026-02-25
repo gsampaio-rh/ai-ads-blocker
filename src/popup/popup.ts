@@ -1,6 +1,8 @@
 import './popup.css';
 import { loadSettings, saveSettings, loadSessionStats } from '../shared/storage';
 import { sendToBackground } from '../shared/messaging';
+import { relativeTime, escapeHtml } from '../shared/utils';
+import { THRESHOLD_NONE, THRESHOLD_WARNING, MAX_TIMELINE_ROWS } from '../shared/constants';
 import type { TimelineEvent } from '../shared/types';
 import type { ExtensionMessage, NewEventMessage, TimelineDataMessage } from '../shared/messaging';
 
@@ -21,7 +23,6 @@ const openSidepanel = document.getElementById('open-sidepanel') as HTMLElement;
 const openOptions = document.getElementById('open-options') as HTMLElement;
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 42;
-const MAX_ROWS = 8;
 
 let timeline: TimelineEvent[] = [];
 
@@ -69,7 +70,7 @@ function applyLatestScore(): void {
 
   if (scored && scored.meta) {
     const score = scored.meta.score as number;
-    const level = score >= 0.6 ? 'warning' : score >= 0.3 ? 'informational' : 'none';
+    const level = score >= THRESHOLD_WARNING ? 'warning' : score >= THRESHOLD_NONE ? 'informational' : 'none';
     setRing(score, level as 'none' | 'informational' | 'warning');
 
     const detail = scored.detail.replace(/\n+/g, ' ').trim();
@@ -98,7 +99,7 @@ function setRing(score: number, level: 'none' | 'informational' | 'warning'): vo
 // ─── Compact Timeline ───────────────────────────────────────────
 
 function renderTimeline(): void {
-  const recent = [...timeline].reverse().slice(0, MAX_ROWS);
+  const recent = [...timeline].reverse().slice(0, MAX_TIMELINE_ROWS);
 
   if (recent.length === 0) {
     timelineList.innerHTML = '';
@@ -114,19 +115,19 @@ function renderRow(event: TimelineEvent): string {
   let scoreHtml = '';
   if (event.meta && typeof event.meta.score === 'number') {
     const s = event.meta.score as number;
-    const cls = s >= 0.6 ? 'high' : s >= 0.3 ? 'mid' : 'low';
+    const cls = s >= THRESHOLD_WARNING ? 'high' : s >= THRESHOLD_NONE ? 'mid' : 'low';
     scoreHtml = `<span class="tl-score ${cls}">${s.toFixed(2)}</span>`;
   }
 
   const detail = event.detail
-    ? `<div class="tl-detail">${esc(event.detail)}</div>`
+    ? `<div class="tl-detail">${escapeHtml(event.detail)}</div>`
     : '';
 
   return `
     <div class="tl-item">
       <div class="tl-row">
         <span class="tl-dot ${event.level}"></span>
-        <span class="tl-text">${esc(event.title)}</span>
+        <span class="tl-text">${escapeHtml(event.title)}</span>
         ${scoreHtml}
         <span class="tl-time">${time}</span>
       </div>
@@ -147,23 +148,6 @@ function updateTimelineDerivedStats(): void {
   const disclosures = timeline.filter((e) => e.type === 'disclosure_detected').length;
   statExploits.textContent = String(exploits);
   statDisclosures.textContent = String(disclosures);
-}
-
-// ─── Helpers ─────────────────────────────────────────────────────
-
-function relativeTime(ts: number): string {
-  const diff = Math.floor((Date.now() - ts) / 1000);
-  if (diff < 5) return 'now';
-  if (diff < 60) return `${diff}s`;
-  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
-  return `${Math.floor(diff / 86400)}d`;
-}
-
-function esc(text: string): string {
-  const d = document.createElement('span');
-  d.textContent = text;
-  return d.innerHTML;
 }
 
 // ─── Listeners ───────────────────────────────────────────────────
